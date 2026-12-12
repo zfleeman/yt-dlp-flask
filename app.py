@@ -34,7 +34,13 @@ def index():
     else:
         pypi_version = "UNABLE TO RETRIEVE VERSION FROM PYPI"
 
-    return render_template("form.html", env_version=env_version, pypi_version=pypi_version)
+    # compare as numbers, since the installed version is "2026.12.06" while PyPI says "2026.12.6"
+    try:
+        outdated = [int(p) for p in env_version.split(".")] != [int(p) for p in pypi_version.split(".")]
+    except ValueError:
+        outdated = env_version != pypi_version
+
+    return render_template("form.html", env_version=env_version, pypi_version=pypi_version, outdated=outdated)
 
 
 @app.route("/process", methods=["POST"])
